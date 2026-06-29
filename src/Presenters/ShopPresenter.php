@@ -150,6 +150,7 @@ class ShopPresenter extends FrontendPresenter
         $this->template->cartProducts = $this->cartSession->products;
         $this->template->selectedTag = null;
         $this->template->productsCount = $products->count('*');
+        $this->template->shopUrl = $this->getHttpRequest()->getUrl()->getBaseUrl();
 
         $this->setView('productList');
     }
