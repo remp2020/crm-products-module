@@ -352,6 +352,8 @@ admin:
             tooltip: Napr. objednané 3ks z jedného produktu sa ráta ako 1
         product_filter:
             label: Produkty
+        tag_filter:
+            label: Tagy
 
     scenarios:
         actual_order_status:

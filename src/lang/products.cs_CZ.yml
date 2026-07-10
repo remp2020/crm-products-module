@@ -346,6 +346,8 @@ admin:
             tooltip: Např. objednané 3ks z jednoho produktu se počítá jako 1
         product_filter:
             label: Produkty
+        tag_filter:
+            label: Tagy
 
     scenarios:
         actual_order_status:

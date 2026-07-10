@@ -11,6 +11,7 @@ use Crm\ApplicationModule\UI\Form;
 use Crm\ProductsModule\Components\ProductStats\ProductStatsFactory;
 use Crm\ProductsModule\Models\PaymentItem\ProductPaymentItem;
 use Crm\ProductsModule\Repositories\ProductsRepository;
+use Crm\ProductsModule\Repositories\TagsRepository;
 use Nette\Application\Attributes\Persistent;
 use Nette\Utils\DateTime;
 use Tomaj\Form\Renderer\BootstrapInlineRenderer;
@@ -29,9 +30,13 @@ class DashboardPresenter extends AdminPresenter
     #[Persistent]
     public array $productIds = [];
 
+    #[Persistent]
+    public array $tagIds = [];
+
     public function __construct(
         private readonly ProductStatsFactory $productStatsFactory,
         private readonly ProductsRepository $productsRepository,
+        private readonly TagsRepository $tagsRepository,
     ) {
         parent::__construct();
     }
@@ -62,11 +67,22 @@ class DashboardPresenter extends AdminPresenter
             $products,
         )->setHtmlAttribute('class', 'select2');
 
-        $form->setDefaults(['optional' => ['product_ids' => $this->productIds]]);
+        $tags = $this->tagsRepository->all()->fetchPairs('id', 'name');
+        $form[DateFilterFormFactory::OPTIONAL]->addMultiSelect(
+            'tag_ids',
+            $this->translator->translate('products.admin.dashboard.tag_filter.label'),
+            $tags,
+        )->setHtmlAttribute('class', 'select2');
+
+        $form->setDefaults(['optional' => [
+            'product_ids' => $this->productIds,
+            'tag_ids' => $this->tagIds,
+        ]]);
         $form->onSuccess[] = function ($form, $values) {
             $this->dateFrom = $values['date_from'];
             $this->dateTo = $values['date_to'];
             $this->productIds = $values['optional']['product_ids'];
+            $this->tagIds = $values['optional']['tag_ids'];
             $this->redirect($this->action);
         };
         return $form;
@@ -90,6 +106,33 @@ class DashboardPresenter extends AdminPresenter
         return " AND orders.payment_id IN (SELECT payment_id FROM payment_items WHERE type = '" . ProductPaymentItem::TYPE . "' AND product_id IN ({$ids}))";
     }
 
+    private function tagIdsFilter(): string
+    {
+        if (empty($this->tagIds)) {
+            return '';
+        }
+        $ids = implode(',', array_map('intval', $this->tagIds));
+        return " AND payment_items.product_id IN (SELECT product_id FROM product_tags WHERE tag_id IN ({$ids}))";
+    }
+
+    private function tagIdsOrdersFilter(): string
+    {
+        if (empty($this->tagIds)) {
+            return '';
+        }
+        $ids = implode(',', array_map('intval', $this->tagIds));
+        return " AND orders.payment_id IN (SELECT payment_id FROM payment_items WHERE type = '" . ProductPaymentItem::TYPE . "' AND product_id IN (SELECT product_id FROM product_tags WHERE tag_id IN ({$ids})))";
+    }
+
+    private function tagIdsTagsGraphFilter(): string
+    {
+        if (empty($this->tagIds)) {
+            return '';
+        }
+        $ids = implode(',', array_map('intval', $this->tagIds));
+        return " AND product_tags.tag_id IN ({$ids})";
+    }
+
     public function createComponentGoogleProductsStatsGraph(GoogleBarGraphGroupControlFactoryInterface $factory)
     {
         $this->getSession()->close();
@@ -97,7 +140,7 @@ class DashboardPresenter extends AdminPresenter
         $graphDataItem->setCriteria((new Criteria())
             ->setTableName('payments')
             ->setTimeField('paid_at')
-            ->setWhere("AND payments.id IN (SELECT id FROM payments WHERE status = 'paid')" . $this->productIdsFilter())
+            ->setWhere("AND payments.id IN (SELECT id FROM payments WHERE status = 'paid')" . $this->productIdsFilter() . $this->tagIdsFilter())
             ->setGroupBy('products.id')
             ->setJoin(
                 "INNER JOIN payment_items ON payments.id = payment_items.payment_id AND payment_items.type = '" . ProductPaymentItem::TYPE . "' " .
@@ -125,7 +168,7 @@ class DashboardPresenter extends AdminPresenter
         $graphDataItem->setCriteria((new Criteria())
             ->setTableName('payments')
             ->setTimeField('paid_at')
-            ->setWhere("AND payments.id IN (SELECT id FROM payments WHERE status = 'paid')" . $this->productIdsFilter())
+            ->setWhere("AND payments.id IN (SELECT id FROM payments WHERE status = 'paid')" . $this->productIdsFilter() . $this->tagIdsTagsGraphFilter())
             ->setGroupBy('product_tags.tag_id')
             ->setJoin(
                 "LEFT JOIN payment_items ON payments.id = payment_items.payment_id AND payment_items.type = '" . ProductPaymentItem::TYPE . "' " .
@@ -162,7 +205,7 @@ class DashboardPresenter extends AdminPresenter
             ->setStart($this->dateFrom)
             ->setEnd($this->dateTo);
 
-        $productFilter = $this->productIdsOrdersFilter();
+        $productFilter = $this->productIdsOrdersFilter() . $this->tagIdsOrdersFilter();
         if ($productFilter !== '') {
             $ordersCriteria->setWhere($productFilter);
         }
@@ -187,7 +230,7 @@ class DashboardPresenter extends AdminPresenter
         $graphDataItem->setCriteria((new Criteria())
             ->setTableName('payments')
             ->setTimeField('paid_at')
-            ->setWhere("AND payments.status = 'paid'" . $this->productIdsFilter())
+            ->setWhere("AND payments.status = 'paid'" . $this->productIdsFilter() . $this->tagIdsFilter())
             ->setJoin(
                 "INNER JOIN payment_items ON payments.id = payment_items.payment_id AND payment_items.type = '" . ProductPaymentItem::TYPE . "'",
             )
@@ -209,7 +252,7 @@ class DashboardPresenter extends AdminPresenter
     public function createComponentGoogleProductsAveragePaidSumGraph(GoogleBarGraphGroupControlFactoryInterface $factory)
     {
         $this->getSession()->close();
-        $productFilter = $this->productIdsFilter();
+        $productFilter = $this->productIdsFilter() . $this->tagIdsFilter();
         $graphDataItem = new GraphDataItem();
         $graphDataItem->setCriteria((new Criteria())
             ->setTableName('payments')
@@ -240,7 +283,7 @@ class DashboardPresenter extends AdminPresenter
     public function createComponentGoogleAverageProductsCountGraph(GoogleBarGraphGroupControlFactoryInterface $factory)
     {
         $this->getSession()->close();
-        $productFilter = $this->productIdsFilter();
+        $productFilter = $this->productIdsFilter() . $this->tagIdsFilter();
         $graphDataItem = new GraphDataItem();
         $graphDataItem->setCriteria((new Criteria())
             ->setTableName('payments')
@@ -271,7 +314,7 @@ class DashboardPresenter extends AdminPresenter
     public function createComponentGoogleAverageVariousProductsCountGraph(GoogleBarGraphGroupControlFactoryInterface $factory)
     {
         $this->getSession()->close();
-        $productFilter = $this->productIdsFilter();
+        $productFilter = $this->productIdsFilter() . $this->tagIdsFilter();
         $graphDataItem = new GraphDataItem();
         $graphDataItem->setCriteria((new Criteria())
             ->setTableName('payments')
