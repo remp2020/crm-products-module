@@ -34,11 +34,6 @@ class TagsFormFactory
             $tag = $this->tagsRepository->find($tagId);
             if ($tag) {
                 $defaults = $tag->toArray();
-                if (isset($defaults['sorting']) && $defaults['sorting'] > 1) {
-                    $defaults['sorting'] = $defaults['sorting'] - 1; // select element after which current tag is displayed
-                } else {
-                    $defaults['sorting'] = null;
-                }
             }
         }
 
@@ -83,6 +78,12 @@ class TagsFormFactory
         $tagPairs = $tagPairsQuery->fetchPairs('sorting', 'name');
         $form->addSelect('sorting', 'products.data.tags.fields.sorting', $tagPairs)
             ->setPrompt('products.data.tags.placeholder.sorting');
+
+        // deleted tags leave holes in sorting, so the element to sort after cannot be computed as (sorting - 1)
+        $previousSortings = $tag && $tag->sorting !== null
+            ? array_filter(array_keys($tagPairs), fn ($sorting) => $sorting < $tag->sorting)
+            : [];
+        $defaults['sorting'] = $previousSortings ? max($previousSortings) : null;
 
         $form->addCheckbox('visible', 'products.data.tags.fields.visible');
 
