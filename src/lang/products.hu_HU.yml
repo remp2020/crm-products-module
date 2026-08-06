@@ -256,10 +256,6 @@ data_provider:
     delete:
         unexpected_configuration_value: Váratlan konfigurációs érték 'Felhasználók -> Az ellenőrzött napok száma'
         active_order: A felhasználó a közelmúltban leadott egy megrendelést, ezért nem törölhető.
-    payment_form_data:
-        products_from_eshop: 'Termékek az e-shopból:'
-        products_from_eshop_desc: 'Figyelem: a termék kiválasztását követően meg kell adni a vásárolt mennyiséget is.'
-        products_from_eshop_readonly: A termékeket nem lehet módosítani, a megrendelés már létre lett hozva.
     payment_item_types_filter:
         key:
             product: E-shop

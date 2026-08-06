@@ -505,10 +505,6 @@ data_provider:
     delete:
         active_order: Používateľ urobil v nedávnej minulosti objednávku a nemôže byť vymazaný.
         unexpected_configuration_value: "Neočakávaná konfiguračná hodnota 'Používatelia -> Počet kontrolovaných dní'"
-    payment_form_data:
-        products_from_eshop: "Produkty z e-shopu:"
-        products_from_eshop_desc: "Pozor: po výbere produktu je potrebné zadať ešte počet zakúpených kusov."
-        products_from_eshop_readonly: "Produkty nie je možné upraviť, objednávka už bola vytvorená."
     payment_item_types_filter:
         key:
             product: Obchod

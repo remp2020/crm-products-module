@@ -502,10 +502,6 @@ data_provider:
     delete:
         active_order: User has/had a recent order and cannot be deleted.
         unexpected_configuration_value: "Unexpected configuration value 'Users -> Count of days to check'"
-    payment_form_data:
-        products_from_eshop: "Products from e-shop:"
-        products_from_eshop_desc: "Warning: after product selection, it's required to enter number of purchased products."
-        products_from_eshop_readonly: "It's not possible to edit products, order has already been created."
     payment_item_types_filter:
         key:
             product: Shop
