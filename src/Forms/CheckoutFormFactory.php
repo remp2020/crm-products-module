@@ -590,6 +590,10 @@ class CheckoutFormFactory
             return;
         }
 
+        // Explicit billing address handling before payment is processed, to correctly match B2B/B2C modes if the
+        // billing address is being added for the first time.
+        $billingAddressId = $this->handleBillingAddress($user, $values);
+
         $payment = $this->paymentsRepository->add(
             subscriptionType: null,
             paymentGateway: $paymentGateway,
@@ -612,7 +616,7 @@ class CheckoutFormFactory
 
         $shippingAddressId = $this->handleShippingAddress($user, $values);
         $licenceAddressId = $this->handleLicenceAddress($user, $values);
-        $billingAddressId = $this->handleBillingAddress($user, $values, $shippingAddressId);
+        $billingAddressId ??= $this->handleBillingAddress($user, $values, $shippingAddressId);
 
         $this->ordersRepository->add($payment->id, $shippingAddressId, $licenceAddressId, $billingAddressId, $postalFee, $values['note'], $additionalColumns);
 
@@ -744,7 +748,12 @@ class CheckoutFormFactory
             $billingAddress = $this->addressesRepository->address($user, 'invoice');
 
             $useSameShipping = isset($values['invoice']['same_shipping']) && $values['invoice']['same_shipping'];
-            if ($shippingAddressId !== null && $useSameShipping) {
+            if ($useSameShipping) {
+                if ($shippingAddressId === null) {
+                    // Request to use the same shipping, but no shipping address provided. Method should be called again
+                    // later once the shipping address is resolved.
+                    return null;
+                }
                 $existingShippingAddress = $this->addressesRepository->all()
                     ->where([
                         'id' => $shippingAddressId,
