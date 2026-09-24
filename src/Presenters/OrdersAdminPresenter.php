@@ -168,7 +168,7 @@ class OrdersAdminPresenter extends AdminPresenter
      */
     public function handlePostalFeeChange()
     {
-        $value = $this->request->getPost('value');
+        $value = $this->getRequest()->getPost('value');
         $this['checkoutForm']['postal_fee']
             ->setDefaultValue($value);
 

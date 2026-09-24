@@ -301,7 +301,7 @@ class ProductsAdminPresenter extends AdminPresenter
      */
     public function handleGenerateProductCode(): void
     {
-        $productName = $this->request->getPost('product_name');
+        $productName = $this->getRequest()->getPost('product_name');
         $this->sendJson($this->webalize($productName));
     }
 }

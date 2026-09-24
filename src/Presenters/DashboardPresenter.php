@@ -83,7 +83,7 @@ class DashboardPresenter extends AdminPresenter
             $this->dateTo = $values['date_to'];
             $this->productIds = $values['optional']['product_ids'];
             $this->tagIds = $values['optional']['tag_ids'];
-            $this->redirect($this->action);
+            $this->redirect($this->getAction());
         };
         return $form;
     }
@@ -358,7 +358,7 @@ class DashboardPresenter extends AdminPresenter
         ]);
         $form->onSuccess[] = function ($form, $values) {
             $this->productStatsMode = $values['product_stats_mode'];
-            $this->redirect($this->action);
+            $this->redirect($this->getAction());
         };
         return $form;
     }
