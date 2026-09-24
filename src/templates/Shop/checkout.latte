@@ -119,6 +119,7 @@
                 {/ifset}
 
                 {snippet postalFees}
+                {formContext $control['checkoutForm']}
                 {ifset $control['checkoutForm']['shipping_country']}
                 <fieldset id="delivery-country" class="login-hide">
                     <legend>{_products.frontend.shop.checkout.shipping_method}</legend>
@@ -148,9 +149,11 @@
                     </div>
                 </fieldset>
                 {/if}
+                {/formContext}
                 {/snippet}
 
                 {snippet deliveryContainer}
+                {formContext $control['checkoutForm']}
                 <div id="delivery-container" class="login-hide">
                     {control simpleWidget 'products.checkout_form.address_form', $control['checkoutForm']}
 
@@ -215,9 +218,11 @@
                 <script n:if="$presenter->isAjax()">
                     Nette.initOnLoad();
                 </script>
+                {/formContext}
                 {/snippet}
 
                 {snippet billing}
+                {formContext $control['checkoutForm']}
                 <div id="billing-container" class="login-hide">
                     <div id="invoice">
                         {formContainer invoice}
@@ -276,6 +281,7 @@
                         {/formContainer}
                     </fieldset>
                 </div>
+                {/formContext}
                 {/snippet}
             </div>
         </div>

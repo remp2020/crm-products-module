@@ -384,8 +384,6 @@ class ShopPresenter extends FrontendPresenter
             }
         }
 
-        $this->template->getLatte()->addProvider('formsStack', [$this['checkoutForm']]);
-
         $this->redrawControl('postalFees');
         $this->redrawControl('deliveryContainer');
         $this->redrawControl('cart');
@@ -405,8 +403,6 @@ class ShopPresenter extends FrontendPresenter
                 ->setDefaultValue($this->postalFeeService->getDefaultPostalFee($country->id, $options));
             $this['checkoutForm']['postal_fee']->setDefaultValue($value);
         }
-
-        $this->template->getLatte()->addProvider('formsStack', [$this['checkoutForm']]);
 
         $this->redrawControl('cart');
     }
