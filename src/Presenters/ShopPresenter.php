@@ -196,7 +196,7 @@ class ShopPresenter extends FrontendPresenter
         $this->template->cartProducts = $this->cartSession->products;
     }
 
-    public function actionAddToCart($id)
+    public function actionAddToCart(int $id)
     {
         $this->handleAddCart($id);
     }

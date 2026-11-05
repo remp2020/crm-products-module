@@ -449,6 +449,7 @@ frontend:
                 invalid_email: "This email is not valid."
                 email_registered: "E-mail is already registered, please enter your password."
                 unable_to_create_payment_one_stop_shop: "Due to the combination of addresses, it is not possible to create payment for the order. Please contact support."
+                cart_changed: "Your cart has changed since this page was loaded. Please check the order and confirm it again."
         default:
             filter: Filter
             all: All

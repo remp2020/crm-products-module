@@ -2,6 +2,7 @@
 
 namespace Crm\ProductsModule\Forms;
 
+use Closure;
 use Contributte\Translation\Translator;
 use Crm\ApplicationModule\Forms\Controls\CountriesSelectItemsBuilder;
 use Crm\ApplicationModule\Forms\FormPatterns;
@@ -39,6 +40,7 @@ use Crm\UsersModule\Repositories\UserActionsLogRepository;
 use Crm\UsersModule\Repositories\UsersRepository;
 use Exception;
 use Nette\Database\Table\ActiveRow;
+use Nette\Forms\Controls\HiddenField;
 use Nette\Forms\Controls\TextInput;
 use Nette\Http\Request;
 use Nette\Security\AuthenticationException;
@@ -52,17 +54,12 @@ class CheckoutFormFactory
 {
     use ProductsTrait;
 
-    /* callback function */
-    public $onSave;
-
-    /* callback function */
-    public $onLogin;
-
-    /* callback function */
-    public $onAuth;
+    public Closure $onSave;
+    public Closure $onLogin;
+    public Closure $onAuth;
 
     private array $gateways = [];
-
+    private array $cart;
     private array $cartFree;
 
     public function __construct(
@@ -95,6 +92,7 @@ class CheckoutFormFactory
 
     public function create($cart, $cartFree = [], $payment = null): Form
     {
+        $this->cart = $cart;
         $this->cartFree = $cartFree;
         $defaults = [];
         $selectedCountry = null;
@@ -176,7 +174,7 @@ class CheckoutFormFactory
         $form = new Form;
         $form->setTranslator($this->translator);
 
-        $form->addHidden('cart', Json::encode($cart));
+        $form['cart'] = new HiddenField(Json::encode($cart));
         $form->addHidden('cart_free', Json::encode($cartFree));
         $postalFee = $form->addHidden('postal_fee', false);
         $action = $form->addHidden('action', 'checkout');
@@ -485,8 +483,7 @@ class CheckoutFormFactory
                 $this->user->login(new LoginCredentials(['username' => $values['user']['email'], 'password' => $values['user']['password']]));
                 $this->user->setAuthorizator($this->authorizator);
 
-                $cart = Json::decode($this->request->getPost('cart'), Json::FORCE_ARRAY);
-                $products = $this->productsRepository->findByIds(array_keys($cart));
+                $products = $this->productsRepository->findByIds(array_keys($this->cart));
                 $removeProducts = [];
                 foreach ($products as $product) {
                     if ($product->unique_per_user && $this->paymentItemHelper->hasUniqueProduct($product, $this->user->getId())) {
@@ -501,6 +498,12 @@ class CheckoutFormFactory
                 $form['user']['password']->getControlPrototype()->addClass('error');
                 return;
             }
+        }
+
+        if ($this->request->getPost('cart') !== Json::encode($this->cart)) {
+            $form->addError('products.frontend.shop.checkout.warnings.cart_changed');
+
+            return;
         }
 
         if (!$this->user->isLoggedIn()) {
@@ -535,8 +538,7 @@ class CheckoutFormFactory
         $paymentGateway = $this->paymentGatewaysRepository->findByCode($values['payment_gateway']);
 
         // add products
-        $cart = Json::decode($values['cart'], Json::FORCE_ARRAY);
-        $products = $this->productsRepository->findByIds(array_keys($cart));
+        $products = $this->productsRepository->findByIds(array_keys($this->cart));
 
         // add postal fee
         $postalFee = $this->handlePostalFee($values);
@@ -548,19 +550,18 @@ class CheckoutFormFactory
             $paymentItemsContainer->addItem(
                 new ProductPaymentItem(
                     $product,
-                    $cart[$product->id],
+                    $this->cart[$product->id],
                 ),
             );
             if ($postalFeeVat === null || $product->vat > $postalFeeVat) {
                 $postalFeeVat = $product->vat;
             }
         }
-        if (Json::encode($this->cartFree) == $values['cart_free']) {
-            $freeCart = Json::decode($values['cart_free'], Json::FORCE_ARRAY);
-            $freeProducts = $this->productsRepository->findByIds(array_keys($freeCart));
+        if ($this->cartFree !== [] && Json::encode($this->cartFree) === $values['cart_free']) {
+            $freeProducts = $this->productsRepository->findByIds(array_keys($this->cartFree));
             foreach ($freeProducts as $product) {
                 $paymentItemsContainer->addItem(
-                    (new ProductPaymentItem($product, $freeCart[$product->id]))
+                    (new ProductPaymentItem($product, $this->cartFree[$product->id]))
                         ->forceVat(0)
                         ->forcePrice(0),
                 );
@@ -610,6 +611,7 @@ class CheckoutFormFactory
         foreach ($providers as $sorting => $provider) {
             [$form, $values] = $provider->formSucceeded($form, $values, [
                 'payment' => $payment,
+                'cart' => $this->cart,
             ]);
             $provider->addAdditionalColumns($form, $values, $additionalColumns);
         }
@@ -638,6 +640,7 @@ class CheckoutFormFactory
         foreach ($providers as $sorting => $provider) {
             [$form, $values] = $provider->formSucceeded($form, $values, [
                 'payment' => $payment,
+                'cart' => $this->cart,
             ]);
         }
 

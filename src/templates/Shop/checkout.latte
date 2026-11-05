@@ -110,9 +110,10 @@
                 {ifset $control['checkoutForm']['payment_gateway']}
                 <fieldset id="payment-methods" class="login-hide">
                     <legend>{_products.frontend.shop.checkout.payment_method}</legend>
+                    {var $selectedGateway = $form['payment_gateway']->getValue() ?? array_key_first($form['payment_gateway']->items)}
                     {foreach $form['payment_gateway']->items as $id => $gatewayCode}
                         <div class="form-group">
-                            <label class="radio-inline payment-type {$gatewayCode}"><input required type="radio" name="payment_gateway" value="{$id}" {if $iterator->first}checked{/if}><span>{$gatewayLabel($gatewayCode)}</span></label>
+                            <label class="radio-inline payment-type {$gatewayCode}"><input required type="radio" name="payment_gateway" value="{$id}" n:attr="checked => $id === $selectedGateway"><span>{$gatewayLabel($gatewayCode)}</span></label>
                         </div>
                     {/foreach}
                 </fieldset>

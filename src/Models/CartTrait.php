@@ -6,14 +6,13 @@ use Crm\ProductsModule\Events\CartItemAddedEvent;
 use Crm\ProductsModule\Events\CartItemRemovedEvent;
 use Nette\Application\BadRequestException;
 use Nette\Http\Response;
+use Nette\Http\SessionSection;
 
 trait CartTrait
 {
-    private $cartSession;
-
-    private $cartProducts;
-
-    private $cartProductSum;
+    private SessionSection $cartSession;
+    private array $cartProducts;
+    private int $cartProductSum;
 
     private function buildSession(): void
     {
@@ -21,7 +20,7 @@ trait CartTrait
         $this->buildTrackingParamsSession();
     }
 
-    private function buildCartSession()
+    private function buildCartSession(): void
     {
         $this->cartSession = $this->getSession('cart');
 
@@ -45,15 +44,25 @@ trait CartTrait
             unset($this->cartSession->freeProducts[$productId]);
         }
 
+        foreach ($this->cartSession->products as $productId => $count) {
+            if ($count < 1) {
+                unset($this->cartSession->products[$productId]);
+            }
+        }
+
         $this->cartProducts = $this->cartSession->products;
         $this->cartProductSum = array_sum($this->cartProducts);
     }
 
-    public function handleAddCart($id, $redirectToCheckout = false, $count = 1)
+    public function handleAddCart(int $id, bool $redirectToCheckout = false, int $count = 1): void
     {
+        if ($count < 1) {
+            throw new BadRequestException('Product count has to be at least 1.', Response::S400_BadRequest);
+        }
+
         $product = $this->productsRepository->find($id);
         if (!$product || !$product->shop) {
-            throw new BadRequestException('Product not found.', Response::S404_NOT_FOUND);
+            throw new BadRequestException('Product not found.', Response::S404_NotFound);
         }
 
         if ($product->stock <= 0) {
@@ -102,15 +111,15 @@ trait CartTrait
         }
     }
 
-    public function handleRemoveCart($id)
+    public function handleRemoveCart(int $id): void
     {
         $product = $this->productsRepository->find($id);
         if (!$product || !$product->shop) {
-            throw new BadRequestException('Product not found.', 404);
+            throw new BadRequestException('Product not found.', Response::S404_NotFound);
         }
 
         if (!isset($this->cartSession->products[$product->id])) {
-            throw new BadRequestException('Product not found.', 404);
+            throw new BadRequestException('Product not found.', Response::S404_NotFound);
         }
 
         $this->cartSession->products[$product->id]--;
@@ -128,11 +137,11 @@ trait CartTrait
         }
     }
 
-    public function handleRemoveProductCart($id)
+    public function handleRemoveProductCart(int $id): void
     {
         $product = $this->productsRepository->find($id);
         if (!$product || !$product->shop) {
-            throw new BadRequestException('Product not found.', 404);
+            throw new BadRequestException('Product not found.', Response::S404_NotFound);
         }
 
         if (isset($this->cartSession->products[$product->id])) {
