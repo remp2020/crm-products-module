@@ -156,7 +156,7 @@
                 {snippet deliveryContainer}
                 {formContext $control['checkoutForm']}
                 <div id="delivery-container" class="login-hide">
-                    {control simpleWidget 'products.checkout_form.address_form', $control['checkoutForm']}
+                    {control simpleWidget, 'products.checkout_form.address_form', $control['checkoutForm']}
 
                     {ifset $control['checkoutForm']['shipping_address']}
                     <fieldset id="shipping-address" data-postalfeeformcode="shipping-address">
@@ -214,7 +214,7 @@
                     </fieldset>
                     {/ifset}
 
-                    {control simpleWidget 'products.checkout_form.delivery_data', ['form' => $control['checkoutForm'], 'products' => $products]}
+                    {control simpleWidget, 'products.checkout_form.delivery_data', ['form' => $control['checkoutForm'], 'products' => $products]}
                 </div>
                 <script n:if="$presenter->isAjax()">
                     Nette.initOnLoad();
@@ -345,12 +345,12 @@
         </div>
         {/snippet}
 
-        {control simpleWidget 'products.checkout_form.cart_info', ['products' => $products]}
+        {control simpleWidget, 'products.checkout_form.cart_info', ['products' => $products]}
 
         <div class="row button-row">
             <div class="col-sm-12 col-md-4 left"><a n:href="default" class="btn">{_products.frontend.shop.cart.continue_with_shopping}</a></div>
             <div class="col-sm-12 col-md-8 right text-right login-hide checkout-submit">
-                {control simpleWidget 'products.checkout_form.submit', ['form' => $control['checkoutForm'], 'products' => $products]}
+                {control simpleWidget, 'products.checkout_form.submit', ['form' => $control['checkoutForm'], 'products' => $products]}
 
                 <div n:if="$form->offsetExists('toc1')">
                     {input toc1}

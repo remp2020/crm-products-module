@@ -42,10 +42,10 @@
     </h1>
 
     <div class="clearfix">
-      {control simpleWidget 'products.shop.list.after_title'}
+      {control simpleWidget, 'products.shop.list.after_title'}
     </div>
 
-    {control simpleWidget 'products.shop.product_list.title', $cartProducts}
+    {control simpleWidget, 'products.shop.product_list.title', $cartProducts}
 
     {if !isset($hideMenu) || !$hideMenu}
     <ul class="nav nav-pills">
@@ -57,7 +57,7 @@
             <a n:href="tag $tag->code">{$tag->name} <span class="badge">{$tagCounts[$tag->id]}</span></a></li>
         {/ifset}
       {/foreach}
-      {control simpleWidget 'products.shop.menu_items.after'}
+      {control simpleWidget, 'products.shop.menu_items.after'}
     </ul>
     {/if}
     <hr>

@@ -127,7 +127,7 @@
                             </fieldset>
                         {/ifset}
 
-                        {control simpleWidget 'products.checkout_form.delivery_data', ['form' => $control['checkoutForm'], 'products' => $products]}
+                        {control simpleWidget, 'products.checkout_form.delivery_data', ['form' => $control['checkoutForm'], 'products' => $products]}
 
                         <div id="invoice">
                             {formContainer invoice}

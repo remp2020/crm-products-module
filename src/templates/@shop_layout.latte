@@ -17,7 +17,7 @@
 
 	<link rel="canonical" href={link //this} />
 
-    {control snippet 'shop-html_head'}
+    {control snippet, 'shop-html_head'}
 
     {ifset $headerCode}{$headerCode|noescape}{/ifset}
 
@@ -39,7 +39,7 @@
 <body>
 <div id="top" class="s s_container">
 
-	{control snippet 'shop-header'}
+	{control snippet, 'shop-header'}
 
 	<div class="s s_content">
 		{foreach $flashes as $flash}
@@ -61,12 +61,12 @@
         {include content}
 
 		<div class="clearfix">
-            {control snippet 'contact'}
+            {control snippet, 'contact'}
 		</div>
 
 	</div>
 
-    {control snippet 'shop-footer'}
+    {control snippet, 'shop-footer'}
 
 </div>
 

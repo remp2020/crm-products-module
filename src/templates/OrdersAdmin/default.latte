@@ -38,7 +38,7 @@
                 <tr n:foreach="$orders as $order">
                     <td>
                     {$order->id}
-                    {control simpleWidget 'admin.products.orders.list.id', $order}
+                    {control simpleWidget, 'admin.products.orders.list.id', $order}
                     </td>
                     <td>{$order->payment->variable_symbol}</td>
                     <td>
@@ -78,7 +78,7 @@
                     <td>{$order->created_at}</td>
                     <td>
                         <a n:href="show $order->id" class="btn btn-sm btn-info inline-block" title="Zobraz"><i class="fa fa-eye"></i> </a>
-                        {control simpleWidget 'orders.listing.payment_actions', $order->payment}
+                        {control simpleWidget, 'orders.listing.payment_actions', $order->payment}
                     </td>
                 </tr>
                 </tbody>

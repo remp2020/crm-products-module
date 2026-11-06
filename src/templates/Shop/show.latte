@@ -7,7 +7,7 @@
     <meta content="{$product->og_image_url}" property="og:image">
     <meta content="{plink //Shop:show $product->id, $product->code}" property="og:url">
 
-    {control simpleWidget 'products.shop.show.head', $product}
+    {control simpleWidget, 'products.shop.show.head', $product}
 {/block}
 
 {block #scripts}
@@ -26,7 +26,7 @@
 
 {block #content}
 
-{control simpleWidget 'products.shop.show.title', $cartProducts}
+{control simpleWidget, 'products.shop.show.title', $cartProducts}
 
 <h1>{$product->name}</h1>
 <div class="row product-detail">
@@ -64,7 +64,7 @@
             </table>
         </div>
 
-        {control simpleWidget 'products.shop.show.buy', $product}
+        {control simpleWidget, 'products.shop.show.buy', $product}
 
         <div n:if="$product->stock <= 0" class="price-row out-of-stock">
             <a n:href="Show $product->id, $product->code" class="btn">{_products.frontend.shop.show.sold_out}</a>
@@ -80,12 +80,12 @@
         </ul>
     </div>
     <div class="col-xs-12 col-sm-5" id="description-block">
-        {control simpleWidget 'products.shop.show.description.top', $product}
+        {control simpleWidget, 'products.shop.show.description.top', $product}
 
         <p>{nl2br($product->description)|noescape}</p>
 
-        {control simpleWidget 'products.shop.show.description.bottom', $product}
+        {control simpleWidget, 'products.shop.show.description.bottom', $product}
     </div>
 </div>
 
-{control simpleWidget 'products.shop.show.bottom', $product}
+{control simpleWidget, 'products.shop.show.bottom', $product}

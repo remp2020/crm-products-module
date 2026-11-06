@@ -39,7 +39,7 @@
         <h1>{_products.frontend.shop.success.header}</h1>
         <p>{_products.frontend.shop.success.payment_successful}</p>
 
-        {control simpleWidget 'products.frontend.success.message'}
+        {control simpleWidget, 'products.frontend.success.message'}
     </div>
 </div>
 {if count($ebooks) > 0}
@@ -73,5 +73,5 @@
         </tbody>
     </table>
 
-    {control snippet 'products-success-ebook'}
+    {control snippet, 'products-success-ebook'}
 {/if}

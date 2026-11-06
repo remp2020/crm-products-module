@@ -15,7 +15,7 @@
 </div>
 
 <div class="col-md-12">
-    {control 'simpleWidget' 'admin.products.order.top', $order}
+    {control 'simpleWidget', 'admin.products.order.top', $order}
 </div>
 
 <div class="row">
@@ -50,12 +50,12 @@
             <a n:href=":Users:AddressAdmin:edit $shippingAddress->id" class="pull-right btn-default btn-xs"><i class="fa fa-edit"></i></a>
           </div>
           <div class="panel-body">
-            {control simpleWidget 'admin.products.order.address', $shippingAddress}
+            {control simpleWidget, 'admin.products.order.address', $shippingAddress}
           </div>
           <div class="panel-footer"><small class="text-muted">{_users.admin.show.address_last_change} {$shippingAddress->updated_at|userDate}</small></div>
         </div>
       {/if}
-      {control 'simpleWidget' 'admin.products.order.shipping_column', $order}
+      {control 'simpleWidget', 'admin.products.order.shipping_column', $order}
     </div>
     {if (!empty($order->licence_address_id))}
     <div class="col-md-4">
@@ -103,7 +103,7 @@
     {/if}
 
     <div class="col-md-4">
-        {control 'simpleWidget' 'admin.products.order.right_column', $order}
+        {control 'simpleWidget', 'admin.products.order.right_column', $order}
     </div>
 </div>
 

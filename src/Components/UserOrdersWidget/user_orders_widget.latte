@@ -45,7 +45,7 @@
                                 {$order->payment->amount|price}
                             </td>
                             <td style="border-bottom: 1px solid #ddd;">
-                                {control simpleWidget 'frontend.payments.listing.receipts', $order->payment}
+                                {control simpleWidget, 'frontend.payments.listing.receipts', $order->payment}
                             </td>
                         </tr>
                         {foreach $order->payment->related('payment_items')->where('type = ?', \Crm\ProductsModule\Models\PaymentItem\ProductPaymentItem::TYPE) as $productItem}
@@ -56,7 +56,7 @@
                                             {$productItem->name}
                                             <span class="text-muted">({$productItem->count}x)</span>
                                             {if $productItem->product}
-                                                {control simpleWidget 'products.order.item.badge', $productItem->product}
+                                                {control simpleWidget, 'products.order.item.badge', $productItem->product}
                                             {/if}
                                         </div>
                                     </div>
