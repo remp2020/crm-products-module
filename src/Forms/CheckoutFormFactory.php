@@ -620,7 +620,7 @@ class CheckoutFormFactory
         $licenceAddressId = $this->handleLicenceAddress($user, $values);
         $billingAddressId ??= $this->handleBillingAddress($user, $values, $shippingAddressId);
 
-        $this->ordersRepository->add($payment->id, $shippingAddressId, $licenceAddressId, $billingAddressId, $postalFee, $values['note'], $additionalColumns);
+        $this->ordersRepository->add($payment->id, $shippingAddressId, $licenceAddressId, $billingAddressId, $postalFee, additionalColumns: $additionalColumns);
 
         $this->onSave->__invoke($payment);
     }
@@ -644,7 +644,7 @@ class CheckoutFormFactory
             ]);
         }
 
-        $this->ordersRepository->add($payment->id, $shippingAddressId, $licenceAddressId, $billingAddressId, $postalFee, $values['note']);
+        $this->ordersRepository->add($payment->id, $shippingAddressId, $licenceAddressId, $billingAddressId, $postalFee);
         $amount = 0;
         /** @var ActiveRow $paymentItem */
         foreach ($payment->related('payment_items') as $paymentItem) {

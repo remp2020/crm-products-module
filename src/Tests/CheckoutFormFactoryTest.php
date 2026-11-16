@@ -166,7 +166,6 @@ class CheckoutFormFactoryTest extends BaseTestCase
             'payment_gateway' => BankTransfer::GATEWAY_CODE,
             'user' => ['email' => 'jane.doe@example.com'],
             'invoice' => ['add_invoice' => false, 'same_shipping' => false],
-            'note' => null,
         ];
     }
 }
