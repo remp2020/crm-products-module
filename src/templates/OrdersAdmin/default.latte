@@ -29,7 +29,8 @@
                     <th>{_products.admin.orders.default.fields.products}</th>
                     <th>{_products.admin.orders.default.fields.sum}</th>
                     <th>{_products.admin.orders.default.fields.email}</th>
-                    <th>{_products.admin.orders.default.fields.order_state} / {_products.admin.orders.default.fields.payments}</th>
+                    <th>{_products.admin.orders.default.fields.payment}</th>
+                    <th>{_products.admin.orders.default.fields.order}</th>
                     <th>{_products.admin.orders.default.fields.created_at}</th>
                     <th>{_products.admin.orders.default.fields.actions}</th>
                 </tr>
@@ -58,23 +59,8 @@
                     </td>
                     <td class="text-right">{$order->payment->amount|price}</td>
                     <td><a n:href=":Users:UsersAdmin:show $order->payment->user_id">{$order->payment->user->public_name}</a></td>
-                    <td>
-                        {var $btn_class = 'btn-default'}
-                        {if $order->payment->status === \Crm\PaymentsModule\Models\Payment\PaymentStatusEnum::Paid->value || $order->payment->status === \Crm\PaymentsModule\Models\Payment\PaymentStatusEnum::Imported->value}
-                            {var $btn_class = 'btn-success'}
-                        {elseif $order->payment->status === \Crm\PaymentsModule\Models\Payment\PaymentStatusEnum::Form->value}
-                            {var $btn_class = 'btn-info'}
-                        {elseif $order->payment->status === \Crm\PaymentsModule\Models\Payment\PaymentStatusEnum::Fail->value || $order->payment->status === \Crm\PaymentsModule\Models\Payment\PaymentStatusEnum::Timeout->value}
-                            {var $btn_class = 'btn-danger'}
-                        {/if}
-                        <button class="btn {$btn_class} btn-sm" type="button">
-                            {$order->status}
-                        </button>
-                        /
-                        <button class="btn {$btn_class} btn-sm" type="button">
-                            {$order->payment->status}
-                        </button>
-                    </td>
+                    <td>{$order->payment->status|orderPaymentStatus}</td>
+                    <td>{$order->status|orderStatus}</td>
                     <td>{$order->created_at}</td>
                     <td>
                         <a n:href="show $order->id" class="btn btn-sm btn-info inline-block" title="Zobraz"><i class="fa fa-eye"></i> </a>

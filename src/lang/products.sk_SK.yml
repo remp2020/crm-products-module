@@ -130,6 +130,16 @@ data:
             payment_failed: Platba zlyhala
             payment_refunded: Platba vrátená
             imported: Importovaná
+            fail: Neúspešná
+        payment_statuses:
+            form: Nezaplatená
+            paid: Zaplatená
+            prepaid: Predplatená
+            imported: Importovaná
+            authorized: Autorizovaná
+            fail: Zlyhala
+            timeout: Vypršala
+            refund: Vrátená
 
 admin:
     component:
@@ -237,6 +247,8 @@ admin:
                 cancel_filter: Zruš filter
                 text: 'OrderID / VS / Email'
                 payment_state: Stav Platby
+                payment: Platba
+                order: Objednávka
             warnings:
                 order_for_payment_exists: 'Objednávka k platbe už existuje, presmerovali sme Vás na objednávku.'
         new:

@@ -31,10 +31,10 @@
                 <b>{_products.admin.orders.show.fields.email}:</b> <a n:href=":Users:UsersAdmin:show $order->payment->user_id">{$order->payment->user->public_name}</a>
             </li>
             <li class="list-group-item">
-                <b>{_products.admin.orders.show.fields.status}:</b> {$order->status}
+                <b>{_products.admin.orders.show.fields.status}:</b> {$order->status|orderStatus}
             </li>
             <li class="list-group-item">
-                <b>{_products.admin.orders.show.fields.payment_status}:</b> {$order->payment->status}
+                <b>{_products.admin.orders.show.fields.payment_status}:</b> {$order->payment->status|orderPaymentStatus}
             </li>
             <li class="list-group-item" n:ifset="$order->note">
                 <b>{_products.admin.orders.show.fields.note}:</b><br /> {nl2br($order->note)}

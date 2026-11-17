@@ -129,6 +129,16 @@ data:
             payment_failed: Payment failed
             payment_refunded: Payment refunded
             imported: Imported
+            fail: Failed
+        payment_statuses:
+            form: Unpaid
+            paid: Paid
+            prepaid: Prepaid
+            imported: Imported
+            authorized: Authorized
+            fail: Failed
+            timeout: Timed out
+            refund: Refunded
 
 admin:
     component:
@@ -236,6 +246,8 @@ admin:
                 cancel_filter: Cancel filter
                 text: 'OrderID / VS / Email'
                 payment_state: Payment State
+                payment: Payment
+                order: Order
             warnings:
                 order_for_payment_exists: 'Order assigned to payment already exists, we have redirected you to the order.'
         new:

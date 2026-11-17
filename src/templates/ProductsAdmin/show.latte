@@ -19,7 +19,13 @@
 
 <div class="row">
     <div class="col-md-6">
-        <ul class="list-group">
+        <div n:if="$product->image_url" class="pull-left" style="margin: 0 15px 15px 0;">
+            <a href="{$product->image_url}" target="_blank" title="{_products.data.products.fields.image_url}">
+                <img src="{$product->image_url}" alt="{$product->name}" loading="lazy"
+                     style="max-height: 220px; max-width: 180px; border: 1px solid #ddd; border-radius: 4px; padding: 3px; background: #fff;">
+            </a>
+        </div>
+        <ul class="list-group" n:attr="style => $product->image_url ? 'overflow: hidden;' : null">
             <li class="list-group-item">
                 <b>{_products.data.products.fields.name}:</b> {$product->name}
             </li>
@@ -126,15 +132,20 @@
                     <b>{_products.data.products.fields.ean}:</b> {$product->ean}
                 </li>
                 <li class="list-group-item">
-                    <b>{_products.data.products.fields.image_url}:</b> <a href="{$product->image_url}">{$product->image_url}</a>
+                    <b>{_products.data.products.fields.image_url}:</b> <a href="{$product->image_url}" target="_blank">{$product->image_url}</a>
                 </li>
                 <li class="list-group-item">
-                    <b>{_products.data.products.fields.og_image_url}:</b> <a href="{$product->og_image_url}">{$product->og_image_url}</a>
+                    <b>{_products.data.products.fields.og_image_url}:</b> <a href="{$product->og_image_url}" target="_blank">{$product->og_image_url}</a>
+                    <div n:if="$product->og_image_url && $product->og_image_url !== $product->image_url" style="margin-top: 6px;">
+                        <a href="{$product->og_image_url}" target="_blank"><img src="{$product->og_image_url}" alt="" loading="lazy" style="max-height: 120px; max-width: 100%; border: 1px solid #ddd;"></a>
+                    </div>
                 </li>
                 <li class="list-group-item" n:if="!empty($product->images)">
                     {var $gallery = preg_split('/[\r\n\s]+/', $product->images, -1, \PREG_SPLIT_NO_EMPTY)}
                     <b>{_products.data.products.fields.images}:</b><br />
-                    <div n:foreach="$gallery as $image"><a href="{$image}">{$image}</a></div>
+                    <div style="margin-top: 6px;">
+                        <a n:foreach="$gallery as $image" href="{$image}" target="_blank" title="{$image}" style="display: inline-block; margin: 0 6px 6px 0;"><img src="{$image}" alt="" loading="lazy" style="height: 90px; border: 1px solid #ddd;"></a>
+                    </div>
                 </li>
                 <li class="list-group-item">
                     <b>{_products.data.products.fields.description}:</b> {$product->description|breaklines|noescape}

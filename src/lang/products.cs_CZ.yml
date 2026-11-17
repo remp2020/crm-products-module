@@ -127,6 +127,16 @@ data:
             payment_failed: Platba selhala
             payment_refunded: Platba vrácena
             imported: Importovaná
+            fail: Neúspěšná
+        payment_statuses:
+            form: Nezaplacená
+            paid: Zaplacená
+            prepaid: Předplacená
+            imported: Importovaná
+            authorized: Autorizovaná
+            fail: Selhala
+            timeout: Vypršela
+            refund: Vrácená
 admin:
     component:
         avg_product_payment_widget:
@@ -233,6 +243,8 @@ admin:
                 cancel_filter: Zruš filter
                 text: 'OrderID / VS / Email'
                 payment_state: Stav Platby
+                payment: Platba
+                order: Objednávka
             warnings:
                 order_for_payment_exists: 'Objednávka k platbě již existuje, přesměrovali jsme Vás na objednávku.'
         new:

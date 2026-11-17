@@ -252,12 +252,14 @@ class CheckoutFormFactory
 
             $availableCountryPairs = $this->countryPostalFeesRepository->findAllAvailableCountryIsoPairs();
             $country = $form->addSelect('shipping_country', 'products.frontend.shop.checkout.fields.country', $availableCountryPairs)
+                ->setTranslator(null) // country names are not translation keys
                 ->setHtmlAttribute('autocomplete', 'country')
                 ->setDefaultValue($selectedCountry->iso_code);
 
             $options = $this->postalFeeService->getAvailablePostalFeesOptions($selectedCountry->id, $cart, $this->user->getId());
 
             $form->addRadioList('postal_fee', null, $options)
+                ->setTranslator(null) // items are postal fee rows, not translation keys
                 ->setRequired('products.frontend.shop.checkout.fields.choose_shipping_method')
                 ->setDefaultValue($this->postalFeeService->getDefaultPostalFee($selectedCountry->id, $options));
 
@@ -379,6 +381,7 @@ class CheckoutFormFactory
             'products.frontend.shop.checkout.fields.country',
             $this->countriesSelectItemsBuilder->getAllIsoPairs(),
         )
+            ->setTranslator(null) // country names are already localized, not translation keys
             ->addRule($form::Filled, 'products.frontend.shop.checkout.fields.country_required')
             ->setHtmlAttribute('autocomplete', 'country');
 

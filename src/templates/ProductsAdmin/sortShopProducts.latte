@@ -21,12 +21,13 @@
             <div class="col-md-12" id="shop-products-sort-grid">
             {foreach $products as $product}
                 <div class="grid-square grid-square-grab col-md-4">
-                    <div class="panel panel-default" style="height: 333px;">
-                        <div class="panel-heading">
-                            <h3 class="panel-title">#{$product->id} {$product->name}</h3>
+                    <div class="panel panel-default" style="height: 333px; overflow: hidden;">
+                        <div class="panel-heading" title="#{$product->id} {$product->name}">
+                            <h3 class="panel-title" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">#{$product->id} {$product->name}</h3>
                         </div>
-                        <div class="panel-body">
-                            <img loading="lazy" src="{$product->image_url}" alt="{$product->name}" class="img-responsive">
+                        {* image is fitted into the fixed-height card (any aspect ratio, never overflows into the next row) *}
+                        <div class="panel-body" style="height: 290px; display: flex; align-items: center; justify-content: center;">
+                            <img loading="lazy" src="{$product->image_url}" alt="{$product->name}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
                         </div>
                         <input type="hidden" name="products[]" value="{$product->id}">
                     </div>

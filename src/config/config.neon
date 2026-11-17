@@ -105,3 +105,10 @@ services:
 		factory: Crm\ProductsModule\Events\PreNotificationEventHandler
 		setup:
 			- enableForNotificationHermesTypes('order-status-change')
+
+	- Crm\ProductsModule\Helpers\OrderStatusHelper
+	- Crm\ProductsModule\Helpers\PaymentStatusHelper
+	nette.latteFactory:
+		setup:
+			- addFilter('orderStatus', [@Crm\ProductsModule\Helpers\OrderStatusHelper, process])
+			- addFilter('orderPaymentStatus', [@Crm\ProductsModule\Helpers\PaymentStatusHelper, process])
