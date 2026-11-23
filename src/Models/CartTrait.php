@@ -36,8 +36,8 @@ trait CartTrait
             array_keys($this->cartSession->products),
             array_keys($this->cartSession->freeProducts),
         );
-        $availableProductIds = array_keys($this->productsRepository->findByIds($cartProductIds));
-        $unavailableProductIds = array_diff($cartProductIds, $availableProductIds);
+        $availableProducts = $this->productsRepository->findByIds($cartProductIds);
+        $unavailableProductIds = array_diff($cartProductIds, array_keys($availableProducts));
 
         foreach ($unavailableProductIds as $productId) {
             unset($this->cartSession->products[$productId]);
@@ -45,7 +45,7 @@ trait CartTrait
         }
 
         foreach ($this->cartSession->products as $productId => $count) {
-            if ($count < 1) {
+            if ($count < 1 || !$availableProducts[$productId]->shop) {
                 unset($this->cartSession->products[$productId]);
             }
         }
