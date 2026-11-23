@@ -698,18 +698,24 @@ class CheckoutFormFactory
             if (!$shippingAddress) {
                 $country = $this->countriesRepository->findByIsoCode($values['shipping_country']);
 
-                $shippingAddress = $this->addressesRepository->add(
-                    $user,
-                    AddressTypesSeeder::PRODUCTS_SHOP_ADDRESS_TYPE,
-                    $values['shipping_address']['first_name'],
-                    $values['shipping_address']['last_name'],
-                    $values['shipping_address']['street'],
-                    $values['shipping_address']['number'],
-                    $values['shipping_address']['city'],
-                    $values['shipping_address']['zip'],
-                    $country->id,
-                    $values['shipping_address']['phone_number'],
+                $changeRequest = $this->addressChangeRequestsRepository->add(
+                    user: $user,
+                    parentAddress: null,
+                    firstName: $values['shipping_address']['first_name'],
+                    lastName: $values['shipping_address']['last_name'],
+                    companyName: null,
+                    street: $values['shipping_address']['street'],
+                    number: $values['shipping_address']['number'],
+                    city: $values['shipping_address']['city'],
+                    zip: $values['shipping_address']['zip'],
+                    countryId: $country->id,
+                    companyId: null,
+                    companyTaxId: null,
+                    companyVatId: null,
+                    phoneNumber: $values['shipping_address']['phone_number'],
+                    type: AddressTypesSeeder::PRODUCTS_SHOP_ADDRESS_TYPE,
                 );
+                $shippingAddress = $this->addressChangeRequestsRepository->acceptRequest($changeRequest);
             }
             $this->addressesRepository->update($shippingAddress, []);
             $shippingAddressId = $shippingAddress->id;

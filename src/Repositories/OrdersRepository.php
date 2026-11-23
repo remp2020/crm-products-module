@@ -8,45 +8,41 @@ use Crm\ApplicationModule\Repositories\AuditLogRepository;
 use Crm\ApplicationModule\Repositories\CacheRepository;
 use Crm\ProductsModule\Events\NewOrderEvent;
 use Crm\ProductsModule\Events\OrderStatusChangeEvent;
+use Crm\UsersModule\Repositories\AddressChangeRequestsRepository;
+use Crm\UsersModule\Repositories\AddressesRepository;
 use League\Event\Emitter;
 use Nette\Database\Explorer;
 use Nette\Database\Table\ActiveRow;
 use Nette\Utils\DateTime;
+use Tracy\Debugger;
 
 class OrdersRepository extends Repository
 {
-    const STATUS_NEW = 'new'; // order was creates
-    const STATUS_PAID = 'paid'; // order was paid (finished payment)
-    const STATUS_PENDING = 'pending'; // order was sent to distribution center
-    const STATUS_CONFIRMED = 'confirmed'; // order was registered to distribution center
-    const STATUS_SENT = 'sent'; // order was sent to user from distribution center
-    const STATUS_DELIVERED = 'delivered'; // order was delivered to user
-    const STATUS_RETURNED = 'returned'; // order was returned to distribution center
-    const STATUS_NOT_SENT = 'not-sent'; // communication with distribution center failed
-    const STATUS_PAYMENT_FAILED = 'payment-failed'; // payment failed
-    const STATUS_PAYMENT_REFUNDED = 'payment-refunded'; // payment was refunded
-    const STATUS_IMPORTED = 'imported'; // imported payment paid in 3rd party system
+    const string STATUS_NEW = 'new'; // order was creates
+    const string STATUS_PAID = 'paid'; // order was paid (finished payment)
+    const string STATUS_PENDING = 'pending'; // order was sent to distribution center
+    const string STATUS_CONFIRMED = 'confirmed'; // order was registered to distribution center
+    const string STATUS_SENT = 'sent'; // order was sent to user from distribution center
+    const string STATUS_DELIVERED = 'delivered'; // order was delivered to user
+    const string STATUS_RETURNED = 'returned'; // order was returned to distribution center
+    const string STATUS_NOT_SENT = 'not-sent'; // communication with distribution center failed
+    const string STATUS_PAYMENT_FAILED = 'payment-failed'; // payment failed
+    const string STATUS_PAYMENT_REFUNDED = 'payment-refunded'; // payment was refunded
+    const string STATUS_IMPORTED = 'imported'; // imported payment paid in 3rd party system
 
     protected $tableName = 'orders';
-
-    private $cacheRepository;
-
-    private $emitter;
-
-    private $hermesEmitter;
 
     public function __construct(
         Explorer $database,
         AuditLogRepository $auditLogRepository,
-        CacheRepository $cacheRepository,
-        Emitter $emitter,
-        \Tomaj\Hermes\Emitter $hermesEmitter,
+        private readonly CacheRepository $cacheRepository,
+        private readonly Emitter $emitter,
+        private readonly \Tomaj\Hermes\Emitter $hermesEmitter,
+        private readonly AddressChangeRequestsRepository $addressChangeRequestsRepository,
+        private readonly AddressesRepository $addressesRepository,
     ) {
         parent::__construct($database);
         $this->auditLogRepository = $auditLogRepository;
-        $this->cacheRepository = $cacheRepository;
-        $this->emitter = $emitter;
-        $this->hermesEmitter = $hermesEmitter;
     }
 
     final public function all()
@@ -62,10 +58,19 @@ class OrdersRepository extends Repository
         $postalFee,
         $note = null,
         $additionalColumns = [],
+        ?int $shippingAddressChangeRequestId = null,
     ) {
+        if ($shippingAddressChangeRequestId === null && $shippingAddressId !== null) {
+            $shippingAddress = $this->addressesRepository->find($shippingAddressId);
+            if ($shippingAddress) {
+                $shippingAddressChangeRequestId = $this->lastAcceptedAddressChangeRequest($shippingAddress)?->id;
+            }
+        }
+
         $order = $this->insert(array_merge([
             'payment_id' => $paymentId,
             'shipping_address_id' => $shippingAddressId,
+            'shipping_address_change_request_id' => $shippingAddressChangeRequestId,
             'licence_address_id' => $licenceAddressId,
             'billing_address_id' => $billingAddressId,
             'postal_fee_id' => $postalFee ? $postalFee->id : null,
@@ -81,6 +86,34 @@ class OrdersRepository extends Repository
         ]));
 
         return $order;
+    }
+
+    final public function setShippingAddress(ActiveRow &$order, ActiveRow $address): bool
+    {
+        return $this->update($order, [
+            'shipping_address_id' => $address->id,
+            'shipping_address_change_request_id' => $this->lastAcceptedAddressChangeRequest($address)?->id,
+        ]);
+    }
+
+    final public function shippingAddress(ActiveRow $order): ?ActiveRow
+    {
+        return $order->ref('address_change_requests', 'shipping_address_change_request_id')
+            ?? $order->ref('addresses', 'shipping_address_id');
+    }
+
+    private function lastAcceptedAddressChangeRequest(ActiveRow $address): ?ActiveRow
+    {
+        $changeRequest = $this->addressChangeRequestsRepository->lastAcceptedForAddress($address->id);
+        if (!$changeRequest) {
+            Debugger::log(
+                "Shipping address ID [{$address->id}] has no accepted address change request. ",
+                Debugger::ERROR,
+            );
+            return null;
+        }
+
+        return $changeRequest;
     }
 
     final public function update(ActiveRow &$row, $data)

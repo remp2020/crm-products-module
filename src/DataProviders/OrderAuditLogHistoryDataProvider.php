@@ -15,6 +15,7 @@ class OrderAuditLogHistoryDataProvider implements AuditLogHistoryDataProviderInt
     private const WATCHED_COLUMNS = [
         'status',
         'shipping_address_id',
+        'shipping_address_change_request_id',
         'billing_address_id',
         'licence_address_id',
         'postal_fee_id',

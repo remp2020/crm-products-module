@@ -14,6 +14,7 @@ use Crm\ProductsModule\Forms\CheckoutFormFactory;
 use Crm\ProductsModule\Models\CartTrait;
 use Crm\ProductsModule\Models\PaymentItem\PaymentItemHelper;
 use Crm\ProductsModule\Models\PostalFeeCondition\PostalFeeService;
+use Crm\ProductsModule\Repositories\OrdersRepository;
 use Crm\ProductsModule\Repositories\PostalFeesRepository;
 use Crm\ProductsModule\Repositories\ProductsRepository;
 use Crm\ProductsModule\Repositories\TagsRepository;
@@ -47,6 +48,7 @@ class ShopPresenter extends FrontendPresenter
         private readonly CountriesRepository $countriesRepository,
         private readonly AddressesSelectItemsBuilder $addressesSelectItemsBuilder,
         private readonly AddressesRepository $addressesRepository,
+        private readonly OrdersRepository $ordersRepository,
     ) {
         parent::__construct();
     }
@@ -416,7 +418,7 @@ class ShopPresenter extends FrontendPresenter
         }
 
         $order = $payment->related('orders')->fetch();
-        $address = $order->ref('addresses', 'shipping_address_id');
+        $address = $this->ordersRepository->shippingAddress($order);
         if (!$address) {
             $address = $order->ref('addresses', 'licence_address_id');
         }

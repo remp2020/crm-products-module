@@ -42,7 +42,7 @@ class OrdersPresenter extends FrontendPresenter
                 continue;
             }
 
-            $address = $order->ref('addresses', 'shipping_address_id');
+            $address = $this->ordersRepository->shippingAddress($order);
             if (!$address) {
                 $address = $order->ref('addresses', 'licence_address_id');
             }

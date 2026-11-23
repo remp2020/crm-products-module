@@ -42,12 +42,10 @@
         </ul>
     </div>
     <div class="col-md-4">
-      {if (!empty($order->shipping_address_id))}
-        {var $shippingAddress = $order->ref('addresses', 'shipping_address_id')}
+      {if $shippingAddress}
         <div class="panel panel-default">
           <div class="panel-heading">
             {$shippingAddress->typ->title} <small class="text-muted">#{$shippingAddress->id}</small>
-            <a n:href=":Users:AddressAdmin:edit $shippingAddress->id" class="pull-right btn-default btn-xs"><i class="fa fa-edit"></i></a>
           </div>
           <div class="panel-body">
             {control simpleWidget, 'admin.products.order.address', $shippingAddress}

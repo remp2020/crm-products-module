@@ -92,6 +92,7 @@ class OrdersAdminPresenter extends AdminPresenter
         $order = $this->ordersRepository->find($id);
 
         $this->template->order = $order;
+        $this->template->shippingAddress = $this->ordersRepository->shippingAddress($order);
     }
 
     public function createComponentAdminFilterForm()

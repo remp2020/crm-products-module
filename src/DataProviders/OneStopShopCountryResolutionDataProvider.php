@@ -35,7 +35,7 @@ final class OneStopShopCountryResolutionDataProvider implements OneStopShopCount
         if ($payment) {
             $order = $this->ordersRepository->findByPayment($payment);
             if ($order) {
-                $shippingCountry = $order->shipping_address?->country;
+                $shippingCountry = $this->ordersRepository->shippingAddress($order)?->country;
                 $invoiceCountry = $order->billing_address?->country;
             }
         }
