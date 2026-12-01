@@ -7,6 +7,7 @@ use Crm\ApplicationModule\Repositories\ConfigsRepository;
 use Crm\ProductsModule\Models\Config;
 use Crm\ProductsModule\Models\PaymentItem\ProductPaymentItem;
 use Crm\ProductsModule\Repositories\OrdersRepository;
+use Crm\UsersModule\DataProviders\AddressChangeRequestsUserDataProvider;
 use Crm\UsersModule\DataProviders\AddressesUserDataProvider;
 use Nette\Localization\Translator;
 use Nette\Utils\DateTime;
@@ -71,7 +72,7 @@ class OrdersUserDataProvider implements UserDataProviderInterface
     }
 
     /**
-     * Protect Addresses used by Orders against removal
+     * Protect addresses and address change requests used by orders against removal
      *
      * @param $userId
      * @return array
@@ -79,14 +80,19 @@ class OrdersUserDataProvider implements UserDataProviderInterface
      */
     public function protect($userId): array
     {
-        $exclude = [];
+        $excludeAddresses = [];
+        $excludeAddressChangeRequests = [];
         foreach ($this->ordersRepository->getByUser($userId)->fetchAll() as $order) {
-            $exclude[] = $order->shipping_address_id;
-            $exclude[] = $order->licence_address_id;
-            $exclude[] = $order->billing_address_id;
+            $excludeAddresses[] = $order->shipping_address_id;
+            $excludeAddresses[] = $order->licence_address_id;
+            $excludeAddresses[] = $order->billing_address_id;
+            $excludeAddressChangeRequests[] = $order->shipping_address_change_request_id;
         }
 
-        return [AddressesUserDataProvider::identifier() => array_unique(array_filter($exclude), SORT_NUMERIC)];
+        return [
+            AddressesUserDataProvider::identifier() => array_unique(array_filter($excludeAddresses), SORT_NUMERIC),
+            AddressChangeRequestsUserDataProvider::identifier() => array_unique(array_filter($excludeAddressChangeRequests), SORT_NUMERIC),
+        ];
     }
 
     public function delete($userId, $protectedData = [])
