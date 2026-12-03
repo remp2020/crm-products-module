@@ -2,6 +2,10 @@
 
 {block #title}{_products.frontend.shop.cart.header}: {$shopTitle}{/block}
 
+{block #head}
+    <meta name="robots" content="noindex">
+{/block}
+
 {block #scripts}
     {include 'ecommerce-for-cart', $products, $cartProducts}
     <script>
@@ -137,14 +141,14 @@
                         <div class="_price"><div class="_pad">{$product->price|price}</div></div>
                         <div class="_amount"><div class="_pad">
                                 <div class="input-group">
-                                    <a n:if="!$product->unique_per_user" class="input-group-addon ajax decrease-cart-amount" data-ajax-off="unique" n:href="removeCart! $product->id" onclick="decreaseCartAmount(ecommerceForProduct)">
+                                    <a n:if="!$product->unique_per_user" class="input-group-addon ajax decrease-cart-amount" data-ajax-off="unique" rel="nofollow" n:href="removeCart! $product->id" onclick="decreaseCartAmount(ecommerceForProduct)">
                                         <i class="fa fa-minus"></i>
                                     </a>
 
                                     <input type="text" class="form-control text-center" value="{$cartProducts[$product->id]}" disabled="disabled">
 
                                     {if (!$product->unique_per_user && ($product->stock > $cartProducts[$product->id]))}
-                                    <a class="input-group-addon ajax increase-cart-amount" data-ajax-off="unique" n:href="addCart! $product->id" onclick="increaseCartAmount(ecommerceForProduct)">
+                                    <a class="input-group-addon ajax increase-cart-amount" data-ajax-off="unique" rel="nofollow" n:href="addCart! $product->id" onclick="increaseCartAmount(ecommerceForProduct)">
                                         <i class="fa fa-plus"></i>
                                     </a>
                                     {else}
@@ -162,7 +166,7 @@
                                 {($product->price * $cartProducts[$product->id])|price}
                             </div></div>
                         <div class="_remove"><div class="_pad">
-                                <a class="btn ajax" data-ajax-off="unique" n:href="removeProductCart! $product->id" onclick="removeFromCart(ecommerceForProduct, {$cartProducts[$product->id]})"><i class="fa fa-times"></i></a>
+                                <a class="btn ajax" data-ajax-off="unique" rel="nofollow" n:href="removeProductCart! $product->id" onclick="removeFromCart(ecommerceForProduct, {$cartProducts[$product->id]})"><i class="fa fa-times"></i></a>
                         </div></div>
                     </div>
 
@@ -176,7 +180,7 @@
                             <div class="_amount"><div class="_pad">{_products.frontend.shop.checkout.for_free}</div></div>
                             <div class="_total"><div class="_pad"> </div></div>
                             <div class="_remove"><div class="_pad">
-                                    <a class="btn disabled" data-ajax-off="unique" n:href="removeProductCart! $product->id"><i class="fa fa-times disabled"></i></a>
+                                    <a class="btn disabled" data-ajax-off="unique" rel="nofollow" n:href="removeProductCart! $product->id"><i class="fa fa-times disabled"></i></a>
                             </div></div>
                         </div>
                     {/if}

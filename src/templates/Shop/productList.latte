@@ -3,6 +3,7 @@
 {/block}
 
 {block head}
+  <meta n:if="!empty($searchTerm)" name="robots" content="noindex">
   <style>
       @media screen and (max-width: 767px) {
           .nav-pills > li {
@@ -101,7 +102,7 @@
                   </div>
                 </td>
                 <td>
-                  <a n:href="addCart! $product->id" class="btn add-cart" data-ajax-off="unique" role="button"><i
+                  <a rel="nofollow" n:href="addCart! $product->id" class="btn add-cart" data-ajax-off="unique" role="button"><i
                             class="fa fa-shopping-cart"></i> {_products.frontend.shop.default.add_to_cart}</a>
                 </td>
               </tr>
