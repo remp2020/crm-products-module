@@ -168,7 +168,8 @@ class ProductsFormFactory
             ->setOption('description', 'products.data.products.descriptions.available_at')
             ->setHtmlAttribute('class', 'flatpickr');
 
-        $bundle = $form->addCheckbox('bundle', 'products.data.products.fields.bundle');
+        $bundle = $form->addCheckbox('bundle', 'products.data.products.fields.bundle')
+            ->setOption('description', 'products.data.products.descriptions.bundle');
         $bundleItems = $form->addMultiSelect(
             'bundle_items',
             'products.data.products.fields.bundle_items',
@@ -183,7 +184,8 @@ class ProductsFormFactory
 
         // SHOP SPECIFIC SETTINGS
 
-        $shop = $form->addCheckbox('shop', 'products.data.products.fields.shop');
+        $shop = $form->addCheckbox('shop', 'products.data.products.fields.shop')
+            ->setOption('description', 'products.data.products.descriptions.shop');
 
         $form->addGroup($this->translator->translate('products.data.products.fields.shop_settings'))
             ->setOption('container', Html::el('div', ['id' => 'shop-container']));

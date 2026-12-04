@@ -57,6 +57,8 @@ data:
             images: Seznam URL fotek. Každá URL na novém řádku.
             stock: Při počtu 0 se zboží zobrazí jako VYPRODÁNO, nelze vložit do košíku.
             available_at: Pokud je v budoucnosti, bude zobrazen v obchodě u produktu.
+            shop: Produkt je zobrazen v obchodě a lze ho koupit. Vypnutím ho stáhnete z prodeje, údaje zůstanou zachovány.
+            bundle: Produkt se prodává jako balík vybraných produktů za vlastní cenu.
         errors:
             name: Položka 'Název' je povinná
             code: Položka 'Identifikátor' je povinná

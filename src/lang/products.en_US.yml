@@ -58,6 +58,8 @@ data:
             images: List of image URLs. Each URL is on new line.
             stock: When the stock is 0, the product appears as SOLD OUT and is unavialable for adding to the cart.
             available_at: If the date is in the future, it's displayed within the product description in the shop.
+            shop: Product is displayed in the shop and can be purchased. Unchecking it withdraws the product from sale; its data is kept.
+            bundle: Product is sold as a bundle of selected products for its own price.
         errors:
             name: Field 'Name' is required
             code: Field 'Code' is required
