@@ -343,8 +343,9 @@ class ProductsFormFactory
         }
         unset($values['tags']);
 
-        $productProperties = [];
+        $productProperties = null;
         if ($values['shop']) {
+            $productProperties = [];
             if (!empty($values['product_template_id'])) {
                 $productProperties = $values['template_properties_' . $values['product_template_id']];
             }
@@ -394,7 +395,9 @@ class ProductsFormFactory
             $this->productsRepository->update($product, $values);
             $this->productsCache->add($productId, $values['code']);
             $this->productBundlesRepository->setBundleItems($product, $bundleItems);
-            $this->productPropertiesRepository->setProductProperties($product, $productProperties);
+            if ($productProperties !== null) {
+                $this->productPropertiesRepository->setProductProperties($product, $productProperties);
+            }
 
             // preserve tags sorting and user's unassignable tags
             $assignable = $product->related('product_tags')
@@ -425,7 +428,7 @@ class ProductsFormFactory
             $product = $this->productBuilder->createNew()
                 ->fromArray((array)$values)
                 ->setBundleItems($bundleItems)
-                ->setTemplateProperties($productProperties)
+                ->setTemplateProperties($productProperties ?? [])
                 ->setProductsTags($tags)
                 ->save();
 
