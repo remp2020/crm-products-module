@@ -188,7 +188,6 @@ admin:
             source: Source
             state: State
             created_at: Created at
-            invoice: Invoice
             institution: Institution
             admin: Administrator
         stats:
@@ -330,7 +329,6 @@ admin:
         email: E-mail
         source: Source
         status: Status
-        invoice: Invoice
         created_at: Created at
         back_to_funnel: Back to funnel
         warning: Distribution is out of date. Please run `sales-funnel:distributions` command.

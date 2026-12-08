@@ -828,7 +828,6 @@ class CheckoutFormFactory
                 }
             }
 
-            $this->usersRepository->update($user, ['invoice' => true]);
             $this->addressesRepository->update($billingAddress, []);
             $billingAddressId = $billingAddress->id;
         }

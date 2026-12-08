@@ -189,7 +189,6 @@ admin:
             source: Zdroj
             state: Stav
             created_at: Vytvorený
-            invoice: Faktúra
             institution: Inštitúcia
             admin: Administrátor
         stats:
@@ -333,7 +332,6 @@ admin:
         email: E-mail
         source: Zdroj
         status: Stav
-        invoice: Faktúra
         created_at: Vytvorený
         back_to_funnel: Návrat na okno
         warning: "Distribúcia je neaktuálna. Spustite príkaz 'sales-funnel:distributions'."
